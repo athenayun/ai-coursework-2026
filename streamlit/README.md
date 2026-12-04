@@ -1,30 +1,49 @@
 # Streamlit Applications
 
-A collection of interactive Python web applications developed as part of my AI and Python coursework.
+A collection of interactive Python web applications developed as part of my AI and Python coursework, focusing on web scraping, data processing, exploratory data analysis, and interactive dashboard development.
 
-These projects explore web scraping, data processing, exploratory data analysis, and interactive dashboard development using Streamlit.
+Each application is independently organized and deployed to demonstrate practical Python development and web-based data applications.
 
-## Applications
+[← Back to Portfolio Overview](../README.md)
 
-| Project                         | Description                                                                                             | Source Code                                                                                                 | Live Demo                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **E-commerce Price Comparison** | Compare product pricing information across e-commerce platforms through an interactive web interface.   | [View Code](https://github.com/athenayun/ai-coursework-2026/tree/main/streamlit/ecommerce-price-comparison) | [Launch App](https://ai-coursework-2026-ecommerce-price-comparison.streamlit.app/) |
-| **Momo Price Analyzer**         | Retrieve and explore product pricing information from Momo, with an interactive interface for analysis. | [View Code](https://github.com/athenayun/ai-coursework-2026/tree/main/streamlit/momo-price-analyzer)        | [Launch App](https://ai-coursework-2026-momo-price-analyzer.streamlit.app/)        |
-| **PChome Price Analyzer**       | Explore and analyze product pricing data from PChome through a Streamlit application.                   | [View Code](https://github.com/athenayun/ai-coursework-2026/tree/main/streamlit/pchome-price-analyzer)      | [Launch App](https://ai-coursework-2026-pchome-price-analyzer.streamlit.app/)      |
-| **Tainan Parking Dashboard**    | An interactive dashboard for exploring and visualizing parking-related data in Tainan, Taiwan.          | [View Code](https://github.com/athenayun/ai-coursework-2026/tree/main/streamlit/tainan_parking_dashboard)   | [Launch App](https://ai-coursework-2026-tainan-parking-dashboard.streamlit.app/)   |
+## Applications & Live Demos
 
-## Technologies
+| Project | Description | Source Code | Live Demo |
+| --- | --- | --- | --- |
+| **E-commerce Price Comparison** | Compare product pricing information across e-commerce platforms through an interactive web interface. | [View Code](./ecommerce-price-comparison/) | [Launch App](https://ai-coursework-2026-ecommerce-price-comparison.streamlit.app/) |
+| **Momo Price Analyzer** | Retrieve and explore product pricing information from Momo through an interactive analysis interface. | [View Code](./momo-price-analyzer/) | [Launch App](https://ai-coursework-2026-momo-price-analyzer.streamlit.app/) |
+| **PChome Price Analyzer** | Explore and analyze product pricing data from PChome through a Streamlit application. | [View Code](./pchome-price-analyzer/) | [Launch App](https://ai-coursework-2026-pchome-price-analyzer.streamlit.app/) |
+| **Tainan Parking Dashboard** | Explore and visualize parking-related data in Tainan, Taiwan, through an interactive dashboard. | [View Code](./tainan_parking_dashboard/) | [Launch App](https://ai-coursework-2026-tainan-parking-dashboard.streamlit.app/) |
+| **Taiwan OTC ESG Greenhouse Gas Dashboard** | Explore company-level greenhouse gas emission disclosures using Taiwan's government open data, with interactive filtering, visualization, and CSV export. | [View Code](./esg_streamlit/) | [Launch App](https://ai-coursework-2026-esg.streamlit.app/) |
+
+> **Live demo note:** Applications hosted on Streamlit Community Cloud may enter sleep mode after periods of inactivity. If prompted, select the option to wake the application and allow a moment for it to initialize.
+
+## Technical Skills Demonstrated
 
 - **Programming:** Python
-- **Web Framework:** Streamlit
-- **Data Processing:** Pandas and other project-specific libraries
-- **Visualization:** Interactive charts and dashboards
-- **Data Sources:** Public datasets and external websites, depending on the application
+- **Web Application Development:** Streamlit
+- **Data Acquisition:** Web scraping and external data sources
+- **Data Processing:** Pandas and project-specific libraries
+- **Data Analysis:** Exploratory data analysis and data transformation
+- **Data Visualization:** Interactive charts and dashboards
 - **Deployment:** Streamlit Community Cloud
+- **Version Control:** Git and GitHub
+
+## Repository Structure
+
+```text
+streamlit/
+├── ecommerce-price-comparison/
+├── esg_streamlit/
+├── momo-price-analyzer/
+├── pchome-price-analyzer/
+├── tainan_parking_dashboard/
+└── README.md
+```
+
+Each application is maintained in its own directory, allowing its source code, dependencies, and deployment configuration to be managed independently.
 
 ## Running Locally
-
-Each application is organized in its own directory with its source code and dependencies.
 
 ### 1. Clone the repository
 
@@ -33,18 +52,22 @@ git clone https://github.com/athenayun/ai-coursework-2026.git
 cd ai-coursework-2026
 ```
 
-### 2. Install dependencies
-
-For example, to run the PChome Price Analyzer:
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
+```
 
+### 3. Install application dependencies
+
+For example, to run the PChome Price Analyzer:
+
+```bash
 python -m pip install -r streamlit/pchome-price-analyzer/requirements.txt
 ```
 
-### 3. Launch the application
+### 4. Launch the application
 
 From the repository root:
 
@@ -52,19 +75,24 @@ From the repository root:
 streamlit run streamlit/pchome-price-analyzer/app.py
 ```
 
-To run another application, replace the folder path with the corresponding project directory.
+To run another application, replace the directory path with the corresponding project directory and install its required dependencies.
 
 ## Deployment
 
-All four applications are deployed independently on [Streamlit Community Cloud](https://streamlit.io/cloud), while sharing the same GitHub repository.
+The applications are deployed independently on [Streamlit Community Cloud](https://streamlit.io/cloud) while sharing a common GitHub repository.
 
-Each application has its own entry point and dependency configuration, allowing it to be maintained separately.
+Each deployment references its own application entry point and dependency configuration.
 
 ## Notes
 
 - These applications were developed for educational and experimental purposes.
-- Applications relying on external websites or APIs may require updates if their data sources change.
-- Each project is maintained within its own directory for easier organization and future development.
+- Applications relying on external websites or APIs may require updates when their data sources change.
+- Live demos may experience temporary delays due to cloud resource initialization or external service availability.
+- Each project is maintained independently to support future improvements and experimentation.
+
+## Related Projects
+
+For applications involving retrieval-augmented generation (RAG), LLMs, APIs, and messaging integrations, see [RAG, API & Messaging Integrations](../rag-api-messaging-integrations/).
 
 ---
 
