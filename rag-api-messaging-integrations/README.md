@@ -1,8 +1,10 @@
 # RAG, API & Messaging Integrations
 
-A collection of Python applications exploring Retrieval-Augmented Generation (RAG), large language model integration, document question answering, structured data processing, and multi-channel reporting.
+A collection of Python applications exploring Retrieval-Augmented Generation (RAG), large language model integration, document question answering, structured data processing, and automated multi-channel reporting.
 
-These projects demonstrate the integration of AI capabilities and external APIs into interactive web and desktop applications, with an emphasis on retrieval strategies, evidence-based answer generation, and configurable information delivery.
+These projects demonstrate the integration of local ONNX embedding models, configurable retrieval strategies, Groq LLM inference, and external APIs into interactive web and desktop applications.
+
+Supported integrations include Google Sheets, LINE Messaging API, Telegram Bot API, and Resend Email API, enabling configurable information retrieval, report generation, and multi-channel delivery.
 
 [← Back to Portfolio Overview](../README.md)
 
@@ -10,10 +12,10 @@ These projects demonstrate the integration of AI capabilities and external APIs 
 
 | Project | Key Capabilities | Source Code | Demo |
 | --- | --- | --- | --- |
-| **Multi-Strategy RAG — Streamlit** | Document Q&A, ONNX embeddings, eight retrieval strategies, Groq, LINE Broadcast | [View Code](./rag-streamlit-line/) | [Launch App](https://ai-coursework-2026-rag-linebroadcast.streamlit.app/) |
-| **Multi-Strategy RAG — Desktop** | Local document indexing, retrieval, LLM answer generation, LINE Broadcast | [View Code](./rag-tk-line-broadcast/) | Local application |
-| **RAG Reporting Desktop** | Multi-strategy RAG, evidence retrieval, report generation, multi-channel delivery | [View Code](./rag-reporting-desktop/) | Local application |
-| **Google Sheets Reporting Desktop** | Structured data retrieval, filtering, report generation, multi-channel delivery | [View Code](./gsheet-reporting-desktop/) | Local application |
+| **Multi-Strategy RAG — Streamlit** | Document Q&A, multilingual ONNX embeddings, eight retrieval strategies, Groq LLM integration, LINE Broadcast | [View Code](./rag-streamlit-line/) | [Launch App](https://ai-coursework-2026-rag-linebroadcast.streamlit.app/) |
+| **Multi-Strategy RAG — Desktop** | Local document indexing, multi-strategy retrieval, LLM answer generation, LINE Broadcast | [View Code](./rag-tk-line-broadcast/) | Local application |
+| **RAG Reporting Desktop** | Multi-strategy RAG, evidence retrieval, AI-generated reports, LINE, Telegram, and Resend email integration | [View Code](./rag-reporting-desktop/) | Local application |
+| **Google Sheets Reporting Desktop** | Google Sheets data acquisition, filtering, structured report generation, LINE, Telegram, and Resend email integration | [View Code](./gsheet-reporting-desktop/) | Local application |
 
 > The Streamlit demonstration may require a moment to initialize after periods of inactivity. Desktop applications can be run locally using the instructions in their respective project READMEs.
 
