@@ -1,50 +1,141 @@
 # RAG, API & Messaging Integrations
 
-Applications combining document question answering, structured data processing and external messaging APIs. The two reporting desktop projects share a tabbed delivery interface while using different processing engines.
+A collection of Python applications exploring Retrieval-Augmented Generation (RAG), large language model integration, document question answering, structured data processing, and multi-channel reporting.
 
-## Projects
+These projects demonstrate the integration of AI capabilities and external APIs into interactive web and desktop applications, with an emphasis on retrieval strategies, evidence-based answer generation, and configurable information delivery.
 
-| Project | Processing | Delivery |
-| --- | --- | --- |
-| [rag-streamlit-line](rag-streamlit-line/) | Streamlit document Q&A | LINE |
-| [rag-tk-line-broadcast](rag-tk-line-broadcast/) | Local ONNX RAG and Groq | LINE broadcast |
-| [rag-reporting-desktop](rag-reporting-desktop/) | Multi-strategy RAG and Groq | LINE, Telegram, Resend |
-| [gsheet-reporting-desktop](gsheet-reporting-desktop/) | Google Sheets and pandas | LINE, Telegram, Resend |
+[← Back to Portfolio Overview](../README.md)
 
-## Featured desktop applications
+## Projects & Demonstrations
 
-### RAG Reporting Desktop
+| Project | Key Capabilities | Source Code | Demo |
+| --- | --- | --- | --- |
+| **Multi-Strategy RAG — Streamlit** | Document Q&A, ONNX embeddings, eight retrieval strategies, Groq, LINE Broadcast | [View Code](./rag-streamlit-line/) | [Launch App](https://ai-coursework-2026-rag-linebroadcast.streamlit.app/) |
+| **Multi-Strategy RAG — Desktop** | Local document indexing, retrieval, LLM answer generation, LINE Broadcast | [View Code](./rag-tk-line-broadcast/) | Local application |
+| **RAG Reporting Desktop** | Multi-strategy RAG, evidence retrieval, report generation, multi-channel delivery | [View Code](./rag-reporting-desktop/) | Local application |
+| **Google Sheets Reporting Desktop** | Structured data retrieval, filtering, report generation, multi-channel delivery | [View Code](./gsheet-reporting-desktop/) | Local application |
 
-- PDF/DOCX ingestion, multilingual ONNX embeddings and eight retrieval strategies.
-- Groq answer generation, retrieved evidence and chat history.
-- Query timestamps and retrieval/generation duration.
-- Independent delivery tabs with customizable titles, subjects and introductions.
-- Optional question and evidence inclusion; CSV/DOCX email attachments.
+> The Streamlit demonstration may require a moment to initialize after periods of inactivity. Desktop applications can be run locally using the instructions in their respective project READMEs.
 
-Entry point: `python app_tk.py`.
+## Technical Highlights
 
-### Google Sheets Reporting Desktop
+### Retrieval-Augmented Generation
 
-- Full Google Sheets URL parsing for publicly accessible worksheets.
-- Dynamic column selection, keyword filtering and query result table (up to 100 rows).
-- Query timestamps, filtering duration and sheet loading duration.
-- CSV, Excel, Word and TXT exports from a consistent query snapshot.
-- Telegram formatted tables, LINE record lists and Resend email attachments.
+- PDF and DOCX document ingestion.
+- Local multilingual embeddings using ONNX Runtime.
+- Eight retrieval strategies: semantic, TF-IDF, hybrid, reranking, multi-query, compression, parent-child, and HyDE.
+- LLM-based answer generation through Groq.
+- Retrieved evidence and conversation history.
+- Retrieval and generation duration tracking in the RAG Reporting Desktop application.
 
-Entry point: `python app.py`. No LLM or GPU is required.
+### Data Processing & Reporting
 
-## Delivery configuration
+- Google Sheets data acquisition.
+- Dynamic column selection and keyword filtering.
+- Query snapshots and execution duration tracking.
+- CSV, Excel, Word, and TXT exports, depending on the application.
+- Configurable report formatting and message previews.
 
-| Channel | Required configuration |
+### External API Integration
+
+- Groq API for LLM inference.
+- LINE Messaging API for Push and Broadcast messaging.
+- Telegram Bot API for report delivery.
+- Resend API for email delivery and document attachments.
+
+## Application Architecture
+
+The RAG applications combine document processing, local embedding generation, retrieval, and external LLM inference.
+
+```text
+PDF / DOCX Documents
+        |
+        v
+Document Extraction & Indexing
+        |
+        v
+Local ONNX Embeddings
+        |
+        v
+Configurable Retrieval Strategy
+        |
+        v
+Retrieved Document Evidence
+        |
+        v
+Groq LLM Answer Generation
+        |
+        v
+Interactive UI / Export / Messaging
+```
+
+The Google Sheets reporting application uses a separate structured data processing workflow without requiring an LLM or GPU.
+
+## Technologies
+
+| Category | Technologies |
 | --- | --- |
-| LINE | Channel access token; recipient ID for Push, or explicit Broadcast selection |
-| Telegram | Bot token and numeric chat ID; start the bot before sending |
-| Resend | API key, sender and recipient email; verified sender domain for general delivery |
+| Programming | Python |
+| Web Interface | Streamlit |
+| Desktop Interface | Tkinter, CustomTkinter |
+| Embeddings | ONNX Runtime, multilingual embedding models |
+| Information Retrieval | Semantic search, TF-IDF, hybrid retrieval and advanced retrieval strategies |
+| LLM Integration | Groq API |
+| Data Processing | Pandas, Google Sheets |
+| Messaging & Delivery | LINE, Telegram, Resend |
+| Deployment | Streamlit Community Cloud |
+| Version Control | Git, GitHub |
 
-The reporting applications support previews and confirmation before sending. LINE Push is the default; broadcast targets eligible followers and may consume message quota. Resend's default test sender is restricted to the account owner's address. API acceptance does not guarantee delivery.
+## Delivery Configuration
 
-## Setup and privacy
+| Channel | Required Configuration |
+| --- | --- |
+| LINE | Channel access token; recipient ID for Push or explicit Broadcast selection |
+| Telegram | Bot token and numeric chat ID |
+| Resend | API key, sender and recipient email addresses |
 
-Install dependencies separately for each project using its `requirements.txt`. Follow the project README for exact setup instructions. Never commit credentials. RAG sends selected document evidence to Groq; messaging sends selected report content to the chosen provider. Review confidential content before delivery. Live GUI and API delivery of the latest reporting versions still require local testing.
+The reporting applications support message previews and explicit confirmation before delivery.
 
-[Back to repository overview](../README.md)
+LINE Broadcast targets all eligible followers and may consume the account's message allowance. Resend's default testing sender has recipient restrictions.
+
+## Repository Structure
+
+```text
+rag-api-messaging-integrations/
+├── gsheet-reporting-desktop/
+├── rag-reporting-desktop/
+├── rag-streamlit-line/
+├── rag-tk-line-broadcast/
+└── README.md
+```
+
+## Running Locally
+
+Each application maintains its own dependencies and execution instructions.
+
+Refer to the corresponding project README to configure a Python environment, install dependencies, and launch the application.
+
+## Security & Privacy
+
+- Never commit API keys, access tokens, or secret configuration files.
+- Document embeddings are generated locally within the application environment.
+- Selected document evidence is sent to Groq for answer generation.
+- Selected report content is transmitted to the configured messaging provider.
+- Review sensitive content before submitting documents or sending reports.
+- Public demonstrations should not expose unrestricted messaging functionality backed by shared credentials.
+
+## Project Status
+
+These applications were developed for educational and experimental purposes.
+
+The Streamlit application is available as a hosted demonstration. The latest desktop reporting versions require further local GUI and live API integration testing.
+
+API acceptance does not guarantee successful message delivery.
+
+## Related Projects
+
+Explore additional data visualization and interactive web applications in the [Streamlit Applications](../streamlit/) collection.
+
+---
+
+**Maintained by [Athie Lee](https://github.com/athenayun)**

@@ -1,8 +1,48 @@
-# Multi-Strategy RAG Tkinter + LINE Broadcast
+# Multi-Strategy RAG — Desktop with LINE Broadcast
 
-This is the existing local ONNX RAG desktop application with a **broadcast** button instead of the individual-user push button. It keeps the scrollable sidebar, indexing progress log, eight retrieval strategies, PDF/DOCX import, chat history, and CSV/DOCX export.
+A Python desktop application combining document question answering, local ONNX embeddings, configurable retrieval strategies, and LINE Broadcast messaging.
 
-## Install on macOS
+The project demonstrates the integration of retrieval-augmented generation with a desktop interface and external messaging APIs.
+
+## Demonstration
+
+This application is designed to run locally. Follow the setup instructions below.
+
+## Features
+
+- PDF and DOCX document ingestion.
+- Local multilingual embeddings using ONNX Runtime.
+- Eight configurable retrieval strategies.
+- Groq LLM integration.
+- Interactive document question answering.
+- Scrollable sidebar and document indexing progress log.
+- Conversation history.
+- CSV and DOCX exports.
+- LINE Broadcast with explicit confirmation.
+
+## Supported Retrieval Strategies
+
+- Semantic retrieval
+- TF-IDF retrieval
+- Hybrid retrieval
+- Reranking
+- Multi-query retrieval
+- Context compression
+- Parent-child retrieval
+- HyDE
+
+## Technologies
+
+- Python
+- Tkinter
+- ONNX Runtime
+- Multilingual embedding models
+- Groq API
+- LINE Messaging API
+
+## Running Locally
+
+From this project directory:
 
 ```bash
 python -m venv .venv
@@ -11,18 +51,47 @@ python -m pip install -r requirements.txt
 python app_tk.py
 ```
 
-If you already installed the previous version, simply replace `app_tk.py` and `line_messaging.py` and restart the application. The dependencies have not changed.
+## Usage
 
-## Use
+1. Enter a Groq API key.
+2. Select **Connect / Fetch Models**.
+3. Select and index a PDF or DOCX document.
+4. Choose a retrieval strategy and submit a question.
+5. Review the generated answer.
+6. Enter a LINE Messaging API channel access token.
+7. Select **Broadcast Last Answer to LINE**.
+8. Review and explicitly confirm the broadcast.
 
-1. Enter a Groq API key and click **Connect / Fetch Models**.
-2. Choose and index a PDF or DOCX, then ask a question.
-3. Enter the **LINE Messaging API channel access token** (not the channel secret).
-4. Click **Broadcast Last Answer to LINE**.
-5. Read the confirmation and approve only if you intend to send the answer to **all eligible followers**.
+## LINE Broadcast Behavior
 
-No recipient ID or webhook is needed. This **does not reply privately to the user who last messaged the bot**. Broadcasting can count against LINE Official Account message quotas. The application truncates answers longer than 500 characters and preserves the full answer in Tkinter and exports.
+- Broadcast messages are sent to all eligible followers of the configured LINE Official Account.
+- No recipient ID or webhook is required.
+- The application does not send private replies to individual LINE users.
+- Answers longer than 500 characters are truncated for broadcasting.
+- Full answers remain available in the desktop interface and local exports.
+- Broadcast messages may consume the account's monthly message allowance.
 
-The app sends the LINE token directly to LINE's API and does not write it to a file. Do not commit tokens to GitHub. Use a test Official Account for development. A successful API response means LINE accepted the broadcast request, not that every follower received it.
+## Security & Privacy
 
-The RAG embedding model runs locally using ONNX; Groq receives selected document evidence for answer generation. No Cohere token is required.
+- LINE access tokens are not written to a file by the application.
+- Never commit API credentials to GitHub.
+- Use a test LINE Official Account during development.
+- Embedding generation runs locally using ONNX.
+- Selected document evidence is sent to Groq for answer generation.
+- A successful LINE API response indicates acceptance of the broadcast request, not confirmed delivery to every follower.
+
+No Cohere API key is required.
+
+## Related Projects
+
+- [Streamlit RAG Application](../rag-streamlit-line/)
+- [Multi-Channel RAG Reporting Desktop](../rag-reporting-desktop/)
+
+## Navigation
+
+- [RAG, API & Messaging Integrations](../README.md)
+- [Portfolio Overview](../../README.md)
+
+---
+
+**Maintained by [Athie Lee](https://github.com/athenayun)**
