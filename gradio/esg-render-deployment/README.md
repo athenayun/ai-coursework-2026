@@ -1,32 +1,145 @@
-# Taiwan Open Data Explorer — Gradio + Responsive PWA (Render)
+# Taiwan Open Data Explorer — Gradio & PWA on Render
 
-A Gradio frontend backed by Python requests/pandas. FastAPI serves the Gradio UI plus same-origin PWA manifest, icons, offline fallback and service worker.
+A cloud deployment variant of the Taiwan Open Data Explorer, combining a responsive Gradio frontend, FastAPI application serving, and Progressive Web App (PWA) functionality.
 
-## Preview on Mac
+The project demonstrates the transition from local Python application development to HTTPS-hosted web services using Render.
+
+## Deployment Status
+
+The application was deployed experimentally on Render.
+
+The service is currently suspended to prioritize available cloud resources for other deployment experiments.
+
+Local execution remains available using the instructions below.
+
+## Features
+
+- Interactive CSV data exploration.
+- External data retrieval using Requests.
+- Data processing using Pandas.
+- Responsive Gradio interface.
+- FastAPI application wrapper.
+- Uvicorn application serving.
+- Same-origin PWA manifest, service worker, icons, and offline fallback.
+- Render deployment configuration.
+
+## Technologies
+
+- Python
+- Gradio
+- FastAPI
+- Uvicorn
+- Pandas
+- Requests
+- Progressive Web Apps (PWA)
+- Responsive Web Design (RWD)
+- Render
+
+## Application Architecture
+
+```text
+Browser / Mobile Device
+          |
+          v
+HTTPS Web Service (Render)
+          |
+          v
+Uvicorn + FastAPI
+          |
+          +-- Gradio Interface
+          +-- PWA Manifest
+          +-- Service Worker
+          +-- Static Assets
+          |
+          v
+Python Data Processing
+          |
+          v
+External CSV Data Source
+```
+
+## Project Structure
+
+```text
+esg-render-deployment/
+├── app.py
+├── requirements.txt
+├── render.yaml
+├── static/
+└── README.md
+```
+
+## Running Locally
+
+From this project directory:
 
 ```bash
-python3 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 uvicorn app:app --host 127.0.0.1 --port 7860
 ```
 
-Open http://127.0.0.1:7860. Chrome DevTools > Toggle device toolbar previews mobile sizes. Inspect Application > Manifest / Service Workers to verify PWA assets.
+Open `http://127.0.0.1:7860` in a browser.
 
-## Deploy on Render
+Use browser Developer Tools to inspect responsive layouts, the PWA manifest, and service worker registration.
 
-1. Push this folder's contents to a GitHub repository (render.yaml at repo root).
-2. In Render, choose **New > Blueprint**, connect the repository and approve the service in render.yaml. Alternatively, create a **Web Service** with Python runtime, build command `pip install -r requirements.txt`, start command `uvicorn app:app --host 0.0.0.0 --port $PORT`.
-3. Wait for deploy; open the Render HTTPS URL.
-4. Verify `/manifest.webmanifest`, `/service-worker.js`, and `/icon-192.png` all load. Inspect browser DevTools > Application. Browser support and installation criteria vary.
+## Deployment on Render
 
-## Colab
+The application can be deployed as a Python Web Service using the following configuration:
 
-Use the original Colab version with `%run app.py` for notebook preview. This Render version is intended to be run by Uvicorn. The hosted interface uses the same Gradio components.
+| Setting | Value |
+| --- | --- |
+| Repository | `athenayun/ai-coursework-2026` |
+| Branch | `main` |
+| Root Directory | `gradio/esg-render-deployment` |
+| Runtime | Python |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn app:app --host 0.0.0.0 --port $PORT` |
 
-## Notes
+A `render.yaml` configuration file is included for deployment reference.
 
-- The PWA provides a cached offline **fallback page**, not offline CSV retrieval or offline Gradio processing.
-- The external CSV host may deny requests from Render's server IP, even when it works locally. Test the download after deployment.
-- Free-tier availability, sleep policies, and pricing depend on Render's current offerings.
-- Avoid exposing an unrestricted arbitrary-URL downloader to untrusted users on a public site. For production, add an allowlist of approved CSV hosts, request-size/time limits and rate limiting.
+When deploying through a Render Blueprint, ensure the Blueprint path and service root directory match the current monorepo structure.
+
+## PWA Verification
+
+After deployment, verify the following endpoints:
+
+- `/manifest.webmanifest`
+- `/service-worker.js`
+- `/icon-192.png`
+
+Inspect the browser's Application panel to verify manifest loading and service worker registration.
+
+PWA installation requirements and behavior vary across browsers and operating systems.
+
+## Engineering Considerations
+
+- Cloud application serving through FastAPI and Uvicorn.
+- Consistent routing for frontend and static PWA resources.
+- Environment-specific port configuration.
+- HTTPS hosting for PWA functionality.
+- Monorepo-based deployment configuration.
+- Cloud resource allocation and service lifecycle management.
+
+## Security & Limitations
+
+- The PWA provides an offline fallback page, not offline CSV processing.
+- External data providers may restrict requests from cloud-hosted IP addresses.
+- Cloud resource limits and service availability depend on the selected hosting plan.
+- Public deployments require URL validation, approved-domain allowlists, request limits, rate limiting, and SSRF protection.
+- This project is an experimental deployment rather than a production-ready service.
+
+## Related Projects
+
+- [Original ESG Gradio Application](../esg-gradio-app/)
+- [ESG Streamlit Dashboard](../../streamlit/esg_streamlit/)
+
+## Navigation
+
+- [Gradio Applications](../README.md)
+- [Portfolio Overview](../../README.md)
+
+---
+
+**Maintained by [Athie Lee](https://github.com/athenayun)**
