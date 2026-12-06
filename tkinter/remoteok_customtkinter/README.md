@@ -1,37 +1,50 @@
-# RemoteOK Job Scraper — CustomTkinter GUI
+# RemoteOK Job Explorer
 
-A Python desktop application developed as part of my Python coursework, exploring web scraping and GUI development using CustomTkinter.
+A CustomTkinter desktop application for retrieving and exploring remote job listings from Remote OK, with configurable search filters and a detailed listing view.
 
-## Overview
+[Back to Tkinter Applications](../README.md)
 
-This project focuses on working with remote job-listing data from RemoteOK through a Python desktop interface.
+## Application Preview
 
-The application serves as a practical exercise in combining data retrieval with GUI development.
+![RemoteOK Job Explorer screenshot](./screenshots/application.png)
 
-## Tech Stack
+*The preview shows one matching listing out of 99 retrieved jobs.*
 
-- Python
-- CustomTkinter
-- Additional dependencies listed in `requirements.txt`
+## Features
 
-## Getting Started
+- Refresh remote job listings.
+- Filter by title keywords, location, skills/tags and minimum listed salary in USD.
+- Optionally include jobs without listed salaries.
+- Display job title, company, location, salary and posting date.
+- Inspect selected job descriptions and open original listings.
+- Export filtered results to CSV.
 
-**1. Install dependencies**
+## Technologies
 
-From this project's directory:
+Python, CustomTkinter, project-specific data retrieval dependencies (see `requirements.txt`).
+
+## Running Locally
+
+Run the following commands from this application’s directory. A Python installation with working Tk support is required.
 
 ```bash
-pip install -r requirements.txt
-```
-
-**2. Run the application**
-
-```bash
+python3 -m tkinter
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-## Notes
+## Usage
 
-- Developed for educational and practice purposes.
-- Data availability depends on the source website.
-- Please respect the source website's terms and access policies.
+Click **Refresh Jobs**, enter optional filters and click **Apply Filters**. Select a listing to inspect its details, open the original posting or export filtered results.
+
+## Platform Compatibility
+
+Local execution has been demonstrated on macOS. Windows and Linux compatibility has not been formally validated; platform-specific dependency or configuration changes may be required.
+
+## Limitations
+
+Data availability and fields depend on Remote OK. Remote listings may have geographic restrictions. Some descriptions may contain character-encoding artifacts. Respect the source website’s terms and access policies.
+
+This is an educational desktop application, not a hosted web demo or production service.

@@ -1,26 +1,60 @@
-# CTEE News Explorer (Mac)
+# CTEE News Explorer
 
-CustomTkinter desktop app for the CTEE Financial Highlights and Taiwan Stock Market sections.
+A CustomTkinter desktop application for collecting financial news from CTEE using a visible local Chrome browser and Selenium.
 
-## Install and run
+[Back to Tkinter Applications](../README.md)
 
-Requires macOS, Python 3.10+, and locally installed Google Chrome.
+## Application Preview
+
+![CTEE News Explorer screenshot](./screenshots/application.png)
+
+*The preview shows 15 retrieved Financial Highlights articles.*
+
+## Features
+
+- Select Financial Highlights or Taiwan Stock Market topics.
+- Display publication dates, headlines, summaries and article links.
+- Filter articles using comma-separated keywords with Any/All matching.
+- Export filtered results as UTF-8-SIG CSV.
+- Double-click an article to open it in the browser.
+- Retrieve data in a background worker thread and update widgets on the main thread through a queue.
+
+## Technologies
+
+Python 3.10+, CustomTkinter, Selenium, Google Chrome, Selenium Manager, threading and Queue.
+
+## Application Architecture
+
+```text
+GUI event → Background worker → Fetch and parse data
+                                   ↓
+Main GUI thread ← Thread-safe result queue
+```
+
+Network operations run outside the GUI thread; widget updates are handled by the main thread.
+
+## Running Locally
+
+Run the following commands from this application’s directory. A Python installation with working Tk support is required. Python 3.10+ is required by the existing setup instructions.
 
 ```bash
+python3 -m tkinter
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-The application opens a **visible Chrome window** through Selenium (same approach as the successful local test), visits each selected topic, and extracts `time.news-time`, article links, and `p.news-summary` into a table. ChromeDriver is managed by Selenium Manager when possible.
+## Usage
 
-Select one or both topics. Click **Fetch selected topics**. Optionally enable keyword filtering (comma-separated keywords, Any/All matching), then export the filtered rows as UTF-8-SIG CSV. Double-click a result to open its article in your browser.
+Install Google Chrome before running. Select topics and click **Fetch selected topics**. Optionally enable keyword filtering and apply the filter before exporting. Selenium Manager handles ChromeDriver when possible.
 
-## Notes
+## Platform Compatibility
 
-- Local Selenium worked for Financial Highlights in the user's test. Stock Market has not been independently verified.
-- CTEE may restrict automated access at any time. This application does not circumvent challenges or CAPTCHAs.
-- The website may change its HTML structure, requiring parser adjustments.
-- Fetching occurs in a worker thread; only the main Tkinter thread updates widgets through a queue.
-- Keep requests modest and respect website terms.
+Local execution has been demonstrated on macOS. Windows and Linux compatibility has not been formally validated; platform-specific dependency or configuration changes may be required.
+
+## Limitations
+
+Financial Highlights retrieval was demonstrated; Taiwan Stock Market retrieval remains unverified. CTEE may change its HTML or restrict automated access. The application does not bypass challenges or CAPTCHAs. Keep requests modest and respect site terms.
+
+This is an educational desktop application, not a hosted web demo or production service.
