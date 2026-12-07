@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.pt
+*.task
+*.onnx
+.DS_Store
+opencv/motion-detection/demos/cartoon_motion_result.gif
