@@ -59,6 +59,8 @@ def parse_arguments():
                         help="Label all 33 points instead of the main joints")
     parser.add_argument("--no-regions", action="store_true")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
+    parser.add_argument("--output-video", type=Path)
+    parser.add_argument("--no-display", action="store_true")
     args = parser.parse_args()
     if args.width is not None and args.width <= 0:
         parser.error("Width must be positive.")
@@ -156,6 +158,7 @@ def main():
     is_mac = platform.system() == "Darwin"
     cap = (cv2.VideoCapture(source, cv2.CAP_AVFOUNDATION)
            if is_mac and not args.file else cv2.VideoCapture(source))
+    writer = None
     try:
         if not cap.isOpened():
             raise RuntimeError("Cannot open video/camera. Check the path or camera permissions.")
@@ -186,14 +189,34 @@ def main():
                 if args.width:
                     h, w = frame.shape[:2]
                     frame = cv2.resize(frame, (args.width, max(1, round(h * args.width / w))))
-                cv2.imshow("YOLOv5 + Body Part Detection", frame)
-                if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
-                    break
+                if args.output_video:
+                    if writer is None:
+                        args.output_video.parent.mkdir(
+                            parents=True, exist_ok=True
+                        )
+                        h, w = frame.shape[:2]
+                        writer = cv2.VideoWriter(
+                            str(args.output_video),
+                            cv2.VideoWriter_fourcc(*"mp4v"),
+                            fps, (w, h)
+                        )
+                        if not writer.isOpened():
+                            raise RuntimeError("Cannot open video writer.")
+                    writer.write(frame)
+
+                if not args.no_display:
+                    cv2.imshow("YOLOv5 + Body Part Detection", frame)
+                    if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
+                        break
     finally:
         cap.release()
-        cv2.destroyAllWindows()
-        if is_mac:
-            cv2.waitKey(1)
+        if writer is not None:
+            writer.release()
+            print(f"Video saved: {args.output_video}")
+        if not args.no_display:
+            cv2.destroyAllWindows()
+            if is_mac:
+                cv2.waitKey(1)
 
 
 if __name__ == "__main__":
