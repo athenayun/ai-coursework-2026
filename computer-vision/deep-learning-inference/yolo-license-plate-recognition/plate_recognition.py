@@ -1,154 +1,147 @@
+"""License plate localization with YOLO and recognition with FastPlateOCR."""
 import argparse
+import collections
+import os
 import re
+from pathlib import Path
+
+os.environ.setdefault('PYTORCH_ENABLE_MPS_FALLBACK', '1')
 import cv2
 import torch
-import collections
+import onnxruntime as ort
 from ultralytics import YOLO
 from fast_plate_ocr import LicensePlateRecognizer
 
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(description="YOLO + FastPlateOCR LPR (Cross-Platform)")
-    parser.add_argument('-w', '--weights', type=str, default='license_plate_detector.pt', help='YOLO 車牌框權重檔')
-    parser.add_argument('-f', '--file', type=str, default=None, help='影片或圖片路徑')
-    parser.add_argument('-s', '--scale', type=int, default=640, help='影像縮放寬度 (預設: 640)')
-    return parser.parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('-w', '--weights', type=Path, default=Path('license_plate_detector.pt'))
+    p.add_argument('-f', '--file', type=Path)
+    p.add_argument('-s', '--scale', type=int, default=640)
+    p.add_argument('--device', choices=['auto', 'cpu', 'cuda', 'mps'], default='auto')
+    p.add_argument('--camera', type=int, default=0)
+    p.add_argument('--output-video', type=Path)
+    p.add_argument('--output-image', type=Path)
+    p.add_argument('--no-display', action='store_true')
+    a = p.parse_args()
+    if a.scale <= 0 or not a.weights.is_file():
+        p.error('Scale must be positive and a compatible plate checkpoint must exist.')
+    if a.file and not a.file.is_file():
+        p.error(f'Input not found: {a.file}')
+    if a.file and any(out and out.resolve() == a.file.resolve() for out in (a.output_image, a.output_video)):
+        p.error('Output must not overwrite input.')
+    return a
+
+
+def extract_text(result):
+    if isinstance(result, (list, tuple)):
+        return extract_text(result[0]) if len(result) else ''
+    if isinstance(result, dict):
+        return extract_text(result.get('text', result.get('plate', '')))
+    for attr in ('text', 'plate'):
+        if hasattr(result, attr):
+            return extract_text(getattr(result, attr))
+    if isinstance(result, str):
+        return re.sub(r'[^A-Z0-9-]', '', result.upper())
+    return ''
+
+
+def annotate(frame, args, detector, ocr, device, counts, still=False):
+    h, w = frame.shape[:2]
+    if w > args.scale:
+        frame = cv2.resize(frame, (args.scale, max(1, round(h * args.scale / w))))
+    h, w = frame.shape[:2]
+    source = frame.copy()
+    seen = set()
+    for det in detector(source, imgsz=args.scale, conf=0.5, device=device, verbose=False):
+        for box in det.boxes:
+            confidence = float(box.conf[0])
+            x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
+            px, py = int((x2-x1)*.05), int((y2-y1)*.05)
+            crop = source[max(0,y1-py):min(h,y2+py), max(0,x1-px):min(w,x2+px)]
+            if not crop.size:
+                continue
+            label = f'Plate ({confidence:.2f})'
+            try:
+                plate = extract_text(ocr.run(crop))
+            except Exception as exc:
+                raise RuntimeError('OCR inference failed; check FastPlateOCR compatibility.') from exc
+            if 3 <= len(plate) <= 15:
+                if plate not in seen:
+                    counts[plate] += 1
+                    seen.add(plate)
+                label = plate if still or counts[plate] >= 2 else 'Detecting...'
+            cv2.rectangle(frame, (x1,y1), (x2,y2), (0,255,0), 2)
+            cv2.putText(frame, label, (max(0,x1), max(20,y1-10)), cv2.FONT_HERSHEY_SIMPLEX, .65, (0,0,255), 2)
+    return frame
 
 
 def main():
     args = parse_arguments()
-    
-    # 動態判斷運算裝置
-    if torch.cuda.is_available():
-        # NVIDIA 顯示卡環境
-        device = 'cuda:0'
-        # 為了避開 ONNX Runtime 缺少 CUDA 13 dll 的報錯，OCR 強制使用 CPU
-        onnx_providers = ['CPUExecutionProvider']
-    elif hasattr(torch.backends, 'mps') and torch.backends.mps.is_available():
-        # Mac 晶片環境 (M1/M2/M3...)
-        device = 'mps'
-        # Mac 環境下 OCR 可使用 CoreML 硬體加速
-        onnx_providers = ['CoreMLExecutionProvider', 'CPUExecutionProvider']
-    else:
-        # 無 GPU 環境
-        device = 'cpu'
-        onnx_providers = ['CPUExecutionProvider']
-        
-    print(f"YOLO 運算裝置: {device}")
-    print(f"OCR 運算引擎: {onnx_providers[0]}")
-
-    # 載入 YOLO 車牌偵測模型
-    plate_detector = YOLO(args.weights)
-
-    # 初始化車牌辨識模型
-    plate_ocr = LicensePlateRecognizer(
-        'cct-xs-v1-global-model',
-        providers=onnx_providers
-    )
-
-    cap = cv2.VideoCapture(args.file if args.file else 0)
-    if not cap.isOpened():
-        print("錯誤：無法開啟影片或攝影機。")
-        exit()
-
-    print("啟動完成，按 'q' 鍵離開。")
-    
-    # 建立一個計數器，用來記錄各車牌被辨識到的次數
-    plate_tracker = collections.defaultdict(int)
-
+    device = args.device
+    if device == 'auto':
+        device = 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'
+    providers = ['CPUExecutionProvider']
+    if device == 'mps' and 'CoreMLExecutionProvider' in ort.get_available_providers():
+        providers.insert(0, 'CoreMLExecutionProvider')
+    print(f'YOLO device: {device}; OCR providers: {providers}')
+    detector = YOLO(str(args.weights))
+    ocr = LicensePlateRecognizer('cct-xs-v1-global-model', providers=providers)
+    counts = collections.Counter()
+    if args.file and args.file.suffix.lower() in {'.jpg','.jpeg','.png','.bmp','.webp','.tif','.tiff'}:
+        if args.output_video:
+            raise ValueError('Use --output-image for still images.')
+        frame = cv2.imread(str(args.file))
+        if frame is None:
+            raise RuntimeError('Cannot read image.')
+        frame = annotate(frame,args,detector,ocr,device,counts,still=True)
+        if args.output_image:
+            args.output_image.parent.mkdir(parents=True, exist_ok=True)
+            if not cv2.imwrite(str(args.output_image),frame):
+                raise RuntimeError('Cannot write image.')
+        if not args.no_display:
+            cv2.imshow('License Plate Recognition',frame)
+            cv2.waitKey(0)
+            cv2.destroyAllWindows()
+        return
+    if args.output_image:
+        raise ValueError('Use --output-video for video or webcam.')
+    cap = cv2.VideoCapture(str(args.file) if args.file else args.camera)
+    writer = None
+    frames = 0
     try:
-        while cap.isOpened():
-            ret, frame = cap.read()
-            if not ret:
-                print("影片播放結束。")
+        if not cap.isOpened():
+            raise RuntimeError('Cannot open video or camera.')
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        if not 0 < fps < 240:
+            fps = 30.0
+        while True:
+            ok, frame = cap.read()
+            if not ok:
                 break
-
-            h, w = frame.shape[:2]
-            if w > args.scale:
-                new_w = args.scale
-                new_h = int(h * (args.scale / w))
-                frame = cv2.resize(frame, (new_w, new_h))
-            else:
-                new_w, new_h = w, h
-
-            # 第一階段：YOLO 高速框出車牌 (套用動態 device)
-            # 過濾掉信心度 50% 以下的預測框
-            detections = plate_detector(frame, imgsz=args.scale, conf=0.5, device=device, verbose=False)
-
-            for det in detections:
-                for box in det.boxes:
-                    det_conf = float(box.conf[0])
-                    
-                    # 雙重保險：如果信心度小於 0.5 (50%)，直接略過
-                    if det_conf < 0.5:
-                        continue
-                        
-                    x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
-
-                    pad_x = int((x2 - x1) * 0.05)
-                    pad_y = int((y2 - y1) * 0.05)
-                    cx1, cy1 = max(0, x1 - pad_x), max(0, y1 - pad_y)
-                    cx2, cy2 = min(new_w, x2 + pad_x), min(new_h, y2 + pad_y)
-
-                    plate_crop = frame[cy1:cy2, cx1:cx2]
-                    if plate_crop.size == 0:
-                        continue
-
-                    try:
-                        # 執行辨識
-                        res = plate_ocr.run(plate_crop)
-                        
-                        raw_text = ""
-                        res_str = str(res)
-                        
-                        # 嘗試精準從字串中抓取 text='...' 或 plate='...' 裡面的值
-                        match = re.search(r"(?:text|plate)\s*=\s*['\"]([^'\"]+)['\"]", res_str)
-                        if match:
-                            raw_text = match.group(1)
-                        else:
-                            # 備用方案：如果不是字典/物件格式，直接取屬性或字串
-                            if hasattr(res, 'text'):
-                                raw_text = res.text
-                            elif isinstance(res, tuple) or isinstance(res, list):
-                                raw_text = res[0]
-                            else:
-                                raw_text = res_str
-
-                        # 將取得的字串轉大寫，並移除所有非英數字元
-                        plate_text = re.sub(r'[^A-Z0-9-]', '', str(raw_text).upper())
-                        
-                        # 強制剔除因轉型產生的套件類別名稱
-                        plate_text = plate_text.replace("PLATEPREDICTION", "").replace("TEXT", "").replace("CONF", "")
-
-                    except Exception as e:
-                        plate_text = ""
-
-                    cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
-                    
-                    label = f"Plate ({det_conf:.2f})"
-                    
-                    # 確認字串長度是否合理
-                    if 3 <= len(plate_text) <= 15:
-                        # 將此車牌的辨識次數 +1
-                        plate_tracker[plate_text] += 1
-                        
-                        # 判斷是否已經連續/累積偵測到兩次以上
-                        if plate_tracker[plate_text] >= 2:
-                            label = plate_text
-                        else:
-                            # 只有一次的話，畫面上暫時顯示確認中
-                            label = f"Detecting..."
-                            
-                    cv2.putText(frame, label, (x1, max(y1 - 10, 20)),
-                                cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 255), 2)
-
-            cv2.imshow('LPR System', frame)
-            if cv2.waitKey(1) & 0xFF == ord('q'):
-                break
+            frame = annotate(frame,args,detector,ocr,device,counts)
+            if args.output_video:
+                if writer is None:
+                    args.output_video.parent.mkdir(parents=True, exist_ok=True)
+                    h,w = frame.shape[:2]
+                    writer = cv2.VideoWriter(str(args.output_video),cv2.VideoWriter_fourcc(*'mp4v'),fps,(w,h))
+                    if not writer.isOpened():
+                        raise RuntimeError('Cannot open video writer.')
+                writer.write(frame)
+            frames += 1
+            if not args.no_display:
+                cv2.imshow('License Plate Recognition',frame)
+                if cv2.waitKey(1) & 0xff in (ord('q'),27):
+                    break
     finally:
         cap.release()
-        cv2.destroyAllWindows()
-        print("程式已正常關閉，資源已釋放。")
+        if writer is not None:
+            writer.release()
+        if not args.no_display:
+            cv2.destroyAllWindows()
+    if not frames:
+        raise RuntimeError('No frames processed.')
+    print(f'Processed {frames} frames.')
 
 
 if __name__ == '__main__':
