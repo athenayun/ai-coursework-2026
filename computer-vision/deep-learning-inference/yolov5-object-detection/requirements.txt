@@ -1,7 +1,10 @@
-torch
 opencv-python
+numpy
+torch
+torchvision
 pandas
 Pillow
 PyYAML
 requests
-torchvision
+seaborn
+ultralytics

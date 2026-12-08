@@ -1,0 +1,2 @@
+sample,device,color,size,confidence,iou,detections,latency_ms,predictions
+1,mps,rgb,320,0.25,0.45,21,15.1933,car:0.826;car:0.815;person:0.721;person:0.681;car:0.636;car:0.592;person:0.585;car:0.558;traffic light:0.522;car:0.444;person:0.416;car:0.388;bicycle:0.383;person:0.381;traffic light:0.313;car:0.290;car:0.283;bicycle:0.279;car:0.271;car:0.256;car:0.254

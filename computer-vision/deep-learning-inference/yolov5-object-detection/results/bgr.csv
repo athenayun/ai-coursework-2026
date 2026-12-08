@@ -1,0 +1,2 @@
+sample,device,color,size,confidence,iou,detections,latency_ms,predictions
+1,mps,bgr,640,0.4,0.45,1,14.3038,person:0.411
