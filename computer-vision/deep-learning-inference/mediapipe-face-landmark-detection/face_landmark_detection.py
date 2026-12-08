@@ -1,172 +1,103 @@
-import os
-import platform
-import sys
+"""MediaPipe face landmark visualization for video and webcam input."""
 import argparse
+import platform
+import time
+from pathlib import Path
+
 import cv2
 import mediapipe as mp
 
 
-def parse_arguments():
-    """解析命令列參數"""
-    parser = argparse.ArgumentParser(description="MediaPipe Real-Time Face Landmark Detection (Webcam / Video)")
-    parser.add_argument(
-        '-n', '--num_faces',
-        type=int,
-        default=1,
-        help='同時偵測的最大人臉數量 (預設為 1)'
-    )
-    parser.add_argument(
-        '--refine',
-        action='store_true',
-        help='是否啟用虹膜與嘴唇細節強化偵測 (478點)'
-    )
-    parser.add_argument(
-        '-f', '--file',
-        type=str,
-        default=None,
-        help='指定輸入的影片檔案路徑 (例如: test.mp4)，若不指定則預設使用攝影機'
-    )
-    parser.add_argument(
-        '-w', '--width',
-        type=int,
-        default=None,
-        help='指定顯示畫面的寬度 (像素)，高度將自動等比例縮放 (例如: 800)'
-    )
-    return parser.parse_args()
-
-
-def resize_by_width(frame, target_width):
-    """依據指定寬度進行等比例縮放"""
-    h, w = frame.shape[:2]
-    if w == target_width:
-        return frame
-    scale = target_width / float(w)
-    target_height = int(h * scale)
-    interpolation = cv2.INTER_AREA if scale < 1.0 else cv2.INTER_LINEAR
-    return cv2.resize(frame, (target_width, target_height), interpolation=interpolation)
-
-
 def main():
-    # 1. 取得命令列參數
-    args = parse_arguments()
-
-    if args.width is not None and args.width <= 0:
-        print("錯誤：-w / --width 必須為大於 0 的整數。")
-        sys.exit(1)
-
-    # 2. 初始化 MediaPipe Face Mesh 模組與繪圖工具
-    mp_face_mesh = mp.solutions.face_mesh
-    mp_drawing = mp.solutions.drawing_utils
-    mp_drawing_styles = mp.solutions.drawing_styles
-
-    # 設定繪製關鍵點的樣式（縮小圓點半徑以免遮擋五官）
-    drawing_spec = mp_drawing.DrawingSpec(thickness=1, circle_radius=1, color=(0, 255, 0))
-
-    # 3. 決定視訊來源（影片檔案 或 攝影機）
-    is_mac = platform.system() == 'Darwin'
-
-    if args.file:
-        if not os.path.exists(args.file):
-            print(f"錯誤：找不到指定的影片檔案 '{args.file}'")
-            sys.exit(1)
-        cap = cv2.VideoCapture(args.file)
-        window_title = f"MediaPipe Face Landmark - {os.path.basename(args.file)}"
-        source_desc = f"影片檔案 ({args.file})"
-    else:
-        # macOS 指定 AVFoundation 後端可避免攝影機開啟失敗
-        if is_mac:
-            cap = cv2.VideoCapture(0, cv2.CAP_AVFOUNDATION)
-        else:
-            cap = cv2.VideoCapture(0)
-        window_title = "MediaPipe Face Landmark Detection"
-        source_desc = "攝影機"
-
-    if not cap.isOpened():
-        print(f"錯誤：無法開啟{source_desc}。")
-        if is_mac and not args.file:
-            print("提示：請確認已在 macOS「系統設定 > 隱私權與安全性 > 相機」中允許終端機或 IDE 存取相機。")
-        sys.exit(1)
-
-    print(f"已成功開啟{source_desc}（最大偵測人臉數: {args.num_faces}），按 'q' 鍵即可退出程式。")
-
-    # 4. 啟動 FaceMesh 進行推論
-    with mp_face_mesh.FaceMesh(
-        max_num_faces=args.num_faces,
-        refine_landmarks=args.refine,
-        min_detection_confidence=0.5,
-        min_tracking_confidence=0.5
-    ) as face_mesh:
-
-        try:
-            while cap.isOpened():
-                ret, frame = cap.read()
-                if not ret:
-                    if args.file:
-                        print("影片播放完畢。")
-                    else:
-                        print("無法讀取視訊畫面。")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('-f', '--file', type=Path)
+    parser.add_argument('-n', '--num_faces', '--num-faces', type=int, default=1)
+    parser.add_argument('-w', '--width', type=int)
+    parser.add_argument('--refine', action='store_true', help='Show iris connections; the Tasks model always predicts 478 landmarks.')
+    parser.add_argument('--model', type=Path, default=Path(__file__).with_name('face_landmarker.task'))
+    parser.add_argument('--camera', type=int, default=0)
+    parser.add_argument('--output-video', type=Path)
+    parser.add_argument('--no-display', action='store_true')
+    args = parser.parse_args()
+    if args.num_faces < 1 or (args.width is not None and args.width < 2):
+        parser.error('Use a positive face count and width of at least 2.')
+    if not args.model.is_file():
+        parser.error(f'Model not found: {args.model}')
+    if args.file and not args.file.is_file():
+        parser.error(f'Video not found: {args.file}')
+    if args.file and args.output_video and args.file.resolve() == args.output_video.resolve():
+        parser.error('Input and output must be different files.')
+    vision = mp.tasks.vision
+    options = vision.FaceLandmarkerOptions(
+        base_options=mp.tasks.BaseOptions(model_asset_path=str(args.model)),
+        running_mode=vision.RunningMode.VIDEO,
+        num_faces=args.num_faces,
+    )
+    connections = vision.FaceLandmarksConnections
+    source = str(args.file) if args.file else args.camera
+    cap = (cv2.VideoCapture(source, cv2.CAP_AVFOUNDATION)
+           if not args.file and platform.system() == 'Darwin' else cv2.VideoCapture(source))
+    writer = None
+    count = 0
+    previous_ms = -1
+    started = time.monotonic()
+    try:
+        if not cap.isOpened():
+            raise RuntimeError('Cannot open input video or camera.')
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        if not 0 < fps < 240:
+            fps = 30.0
+        with vision.FaceLandmarker.create_from_options(options) as detector:
+            while True:
+                ok, frame = cap.read()
+                if not ok:
                     break
-
-                # 僅在使用攝影機時水平翻轉畫面（鏡像效果）
                 if not args.file:
                     frame = cv2.flip(frame, 1)
-
-                # OpenCV 預設為 BGR，MediaPipe 需要 RGB 格式
-                rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-
-                # 為了提升效能，將影像標記為不可寫入（Pass by reference）
-                rgb_frame.flags.writeable = False
-                results = face_mesh.process(rgb_frame)
-                rgb_frame.flags.writeable = True
-
-                # 若有偵測到人臉關鍵點，則進行繪製
-                if results.multi_face_landmarks:
-                    for face_landmarks in results.multi_face_landmarks:
-                        # 繪製臉部網格線 (Tesselation)
-                        mp_drawing.draw_landmarks(
-                            image=frame,
-                            landmark_list=face_landmarks,
-                            connections=mp_face_mesh.FACEMESH_TESSELATION,
-                            landmark_drawing_spec=None,
-                            connection_drawing_spec=mp_drawing_styles.get_default_face_mesh_tesselation_style()
-                        )
-                        # 繪製五官輪廓線（眼睛、眉毛、嘴唇、臉緣）
-                        mp_drawing.draw_landmarks(
-                            image=frame,
-                            landmark_list=face_landmarks,
-                            connections=mp_face_mesh.FACEMESH_CONTOURS,
-                            landmark_drawing_spec=drawing_spec,
-                            connection_drawing_spec=mp_drawing_styles.get_default_face_mesh_contours_style()
-                        )
-                        # 若開啟 --refine，額外繪製眼球虹膜定位框
-                        if args.refine:
-                            mp_drawing.draw_landmarks(
-                                image=frame,
-                                landmark_list=face_landmarks,
-                                connections=mp_face_mesh.FACEMESH_IRISES,
-                                landmark_drawing_spec=None,
-                                connection_drawing_spec=mp_drawing_styles.get_default_face_mesh_iris_connections_style()
-                            )
-
-                # 若有指定 -w，則依寬度等比例縮放顯示畫面
+                rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                elapsed = int(count * 1000 / fps) if args.file else int((time.monotonic() - started) * 1000)
+                timestamp = max(previous_ms + 1, elapsed)
+                previous_ms = timestamp
+                result = detector.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), timestamp)
+                h, w = frame.shape[:2]
+                for face in result.face_landmarks:
+                    points = [(round(lm.x * w), round(lm.y * h)) for lm in face]
+                    groups = [(connections.FACE_LANDMARKS_TESSELATION, (150, 150, 150)),
+                              (connections.FACE_LANDMARKS_CONTOURS, (80, 255, 80))]
+                    if args.refine:
+                        groups.extend([(connections.FACE_LANDMARKS_LEFT_IRIS, (0, 255, 255)),
+                                       (connections.FACE_LANDMARKS_RIGHT_IRIS, (0, 255, 255))])
+                    for edges, color in groups:
+                        for edge in edges:
+                            a, b = edge.start, edge.end
+                            if max(a, b) < len(points):
+                                cv2.line(frame, points[a], points[b], color, 1, cv2.LINE_AA)
                 if args.width:
-                    frame = resize_by_width(frame, args.width)
-
-                # 顯示畫面
-                cv2.imshow(window_title, frame)
-
-                # 影片檔案播放時加入適當延遲，即時攝影機 1ms 即可
-                wait_time = 1 if args.file is None else 25
-                if cv2.waitKey(wait_time) & 0xFF == ord('q'):
-                    break
-        finally:
-            # 5. 釋放資源
-            cap.release()
+                    frame = cv2.resize(frame, (args.width, max(2, round(h * args.width / w))))
+                if args.output_video:
+                    if writer is None:
+                        args.output_video.parent.mkdir(parents=True, exist_ok=True)
+                        h, w = frame.shape[:2]
+                        writer = cv2.VideoWriter(str(args.output_video), cv2.VideoWriter_fourcc(*'mp4v'), fps, (w, h))
+                        if not writer.isOpened():
+                            raise RuntimeError('Cannot initialize video writer.')
+                    writer.write(frame)
+                count += 1
+                if not args.no_display:
+                    cv2.imshow('MediaPipe Face Landmarks', frame)
+                    if cv2.waitKey(1) & 0xFF in (ord('q'), 27):
+                        break
+    finally:
+        cap.release()
+        if writer is not None:
+            writer.release()
+        if not args.no_display:
             cv2.destroyAllWindows()
-            # macOS 上額外呼叫一次 waitKey，避免視窗關閉時殘留或卡住
-            if is_mac:
-                cv2.waitKey(1)
-            print("程式已正常關閉，資源已釋放。")
+    if not count:
+        raise RuntimeError('No frames processed.')
+    print(f'Processed {count} frames.')
+    if args.output_video:
+        print(f'Video saved: {args.output_video}')
 
 
 if __name__ == '__main__':
