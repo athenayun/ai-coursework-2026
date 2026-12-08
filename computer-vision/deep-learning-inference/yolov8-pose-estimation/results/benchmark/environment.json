@@ -1,0 +1,35 @@
+{
+  "platform": "macOS-15.8.3-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.11.17",
+  "torch": "2.15.0",
+  "ultralytics": "8.4.216",
+  "opencv": "5.1.0",
+  "cpu_threads": 1,
+  "mps_fallback": "unset",
+  "input_shape": [
+    1440,
+    2560,
+    3
+  ],
+  "arguments": {
+    "file": "assets/baseline.jpg",
+    "weights": "yolov8n-pose.pt",
+    "devices": [
+      "cpu",
+      "mps"
+    ],
+    "sizes": [
+      320,
+      640,
+      960,
+      1280
+    ],
+    "warmup": 20,
+    "iterations": 100,
+    "conf": 0.25,
+    "kpt_conf": 0.5,
+    "iou": 0.7,
+    "output_dir": "results/benchmark"
+  }
+}

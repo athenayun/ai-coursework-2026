@@ -1,0 +1,2 @@
+frame,device,size,person_conf_threshold,keypoint_conf_threshold,persons,visible_keypoints,latency_ms
+0,mps,1280,0.25,0.5,11,142,25.14837507624179

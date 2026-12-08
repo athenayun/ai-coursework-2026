@@ -1,0 +1,10 @@
+opencv-python
+torch
+torchvision
+pandas
+Pillow
+PyYAML
+requests
+seaborn
+ultralytics
+mediapipe>=0.10.21,<0.11
