@@ -112,4 +112,7 @@ Detection and estimation performance may depend on image quality, lighting, came
 
 ## Related Work
 
+- [Deep Learning Inference](../deep-learning-inference/)
+- [Computer Vision Overview](../)
+
 Pretrained deep learning inference and model-training experiments are organized separately to distinguish classical computer vision techniques from neural network inference and machine learning engineering workflows.
