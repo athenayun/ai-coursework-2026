@@ -2,9 +2,9 @@
 
 A collection of Python applications exploring Retrieval-Augmented Generation (RAG), large language model integration, document question answering, structured data processing, and automated multi-channel reporting.
 
-These projects demonstrate the integration of local ONNX embedding models, configurable retrieval strategies, Groq LLM inference, and external APIs into interactive web and desktop applications.
+These projects demonstrate the integration of local ONNX embedding models, configurable retrieval strategies, Groq and OpenRouter LLM inference, and external APIs into interactive web and desktop applications.
 
-Supported integrations include Google Sheets, LINE Messaging API, Telegram Bot API, and Resend Email API, enabling configurable information retrieval, report generation, and multi-channel delivery.
+Supported integrations include Google Sheets, LINE Messaging API, Telegram Bot API, Discord Bot API, and Resend Email API, enabling configurable information retrieval, report generation, interactive chatbot responses, and multi-channel delivery.
 
 [← Back to Portfolio Overview](../README.md)
 
@@ -16,6 +16,7 @@ Supported integrations include Google Sheets, LINE Messaging API, Telegram Bot A
 | **Multi-Strategy RAG — Desktop** | Local document indexing, multi-strategy retrieval, LLM answer generation, LINE Broadcast | [View Code](./rag-tk-line-broadcast/) | Local application |
 | **RAG Reporting Desktop** | Multi-strategy RAG, evidence retrieval, AI-generated reports, LINE, Telegram, and Resend email integration | [View Code](./rag-reporting-desktop/) | Local application |
 | **Google Sheets Reporting Desktop** | Google Sheets data acquisition, filtering, structured report generation, LINE, Telegram, and Resend email integration | [View Code](./gsheet-reporting-desktop/) | Local application |
+| **Discord OpenRouter Bot** | Discord chatbot, OpenRouter LLM integration, CustomTkinter controller, asynchronous message handling | [View Code](./discord-openrouter-bot/) | [Screenshots](./discord-openrouter-bot/#demonstrations) |
 
 > The Streamlit demonstration may require a moment to initialize after periods of inactivity. Desktop applications can be run locally using the instructions in their respective project READMEs.
 
@@ -40,7 +41,8 @@ Supported integrations include Google Sheets, LINE Messaging API, Telegram Bot A
 
 ### External API Integration
 
-- Groq API for LLM inference.
+- Groq and OpenRouter APIs for LLM inference.
+- Discord bot integration for interactive AI-generated replies.
 - LINE Messaging API for Push and Broadcast messaging.
 - Telegram Bot API for report delivery.
 - Resend API for email delivery and document attachments.
@@ -73,6 +75,8 @@ Interactive UI / Export / Messaging
 
 The Google Sheets reporting application uses a separate structured data processing workflow without requiring an LLM or GPU.
 
+The Discord chatbot uses a separate event-driven workflow: Discord messages → Python bot → OpenRouter API → Discord replies. A CustomTkinter interface controls the bot lifecycle.
+
 ## Technologies
 
 | Category | Technologies |
@@ -82,9 +86,9 @@ The Google Sheets reporting application uses a separate structured data processi
 | Desktop Interface | Tkinter, CustomTkinter |
 | Embeddings | ONNX Runtime, multilingual embedding models |
 | Information Retrieval | Semantic search, TF-IDF, hybrid retrieval and advanced retrieval strategies |
-| LLM Integration | Groq API |
+| LLM Integration | Groq API, OpenRouter API |
 | Data Processing | Pandas, Google Sheets |
-| Messaging & Delivery | LINE, Telegram, Resend |
+| Messaging & Delivery | LINE, Telegram, Discord, Resend |
 | Deployment | Streamlit Community Cloud |
 | Version Control | Git, GitHub |
 
@@ -95,6 +99,7 @@ The Google Sheets reporting application uses a separate structured data processi
 | LINE | Channel access token; recipient ID for Push or explicit Broadcast selection |
 | Telegram | Bot token and numeric chat ID |
 | Resend | API key, sender and recipient email addresses |
+| Discord | Bot token, Message Content Intent, server permissions, and OpenRouter API key for AI replies |
 
 The reporting applications support message previews and explicit confirmation before delivery.
 
@@ -104,6 +109,7 @@ LINE Broadcast targets all eligible followers and may consume the account's mess
 
 ```text
 rag-api-messaging-integrations/
+├── discord-openrouter-bot/
 ├── gsheet-reporting-desktop/
 ├── rag-reporting-desktop/
 ├── rag-streamlit-line/
@@ -122,6 +128,7 @@ Refer to the corresponding project README to configure a Python environment, ins
 - Never commit API keys, access tokens, or secret configuration files.
 - Document embeddings are generated locally within the application environment.
 - Selected document evidence is sent to Groq for answer generation.
+- Non-greeting Discord text messages are sent to OpenRouter; use a private test server.
 - Selected report content is transmitted to the configured messaging provider.
 - Review sensitive content before submitting documents or sending reports.
 - Public demonstrations should not expose unrestricted messaging functionality backed by shared credentials.
@@ -131,6 +138,8 @@ Refer to the corresponding project README to configure a Python environment, ins
 These applications were developed for educational and experimental purposes.
 
 The Streamlit application is available as a hosted demonstration. The latest desktop reporting versions require further local GUI and live API integration testing.
+
+The Discord bot has been demonstrated locally with an AI-generated reply using `openrouter/free`.
 
 API acceptance does not guarantee successful message delivery.
 
