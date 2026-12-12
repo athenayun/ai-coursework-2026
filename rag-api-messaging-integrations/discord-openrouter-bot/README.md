@@ -1,21 +1,8 @@
 # Discord OpenRouter Bot
 
-A CustomTkinter desktop controller for a Discord chatbot powered by OpenRouter.
+CustomTkinter controller for Discord and OpenRouter with PDF Q&A, web search and webpage Q&A.
 
-[← Back to integrations](../README.md)
-
-## Features
-
-- Masked credentials with show/hide controls and OpenRouter key validation (reported key usage, not model access).
-- Editable model ID, customizable system prompt and 0–20 recent AI conversation turns per channel.
-- All messages, @Mention (default, including DMs), and command prefix (`!ask`) modes.
-- Local `hello` greeting after trigger filtering; other eligible messages use the LLM.
-- Timestamped, color-coded logs, reply latency, server count, clear log, light/dark appearance and start/stop controls.
-- Background asyncio worker, asynchronous HTTP requests and thread-safe GUI event queue.
-
-## Requirements and installation
-
-Python 3.10+ with Tk support, internet access, Discord bot token and OpenRouter API key.
+## Run
 
 ```bash
 python -m venv .venv
@@ -24,38 +11,34 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-On Windows use `.venv\Scripts\activate` instead. On macOS, check Tk with `python -m tkinter` if necessary.
+On Windows activate with `.venv\Scripts\activate`. Tk must be installed in your Python distribution.
+Enable Message Content Intent in the Discord Developer Portal and invite your bot with View Channel, Send Messages, and Read Message History permissions. Use a private test server. Stop other instances of the same bot first.
+Enter both credentials in the GUI, select a model available to your OpenRouter account, and start the bot. Credentials are not saved. All messages mode responds to eligible messages; Mention mode requires a mention in servers; Command prefix mode accepts prefixed commands or `! your question`.
 
-## Configuration
+## Tests (default prefix !, All messages mode)
 
-1. In the [Discord Developer Portal](https://discord.com/developers/applications), enable Bot > Privileged Gateway Intents > Message Content Intent.
-2. Install the bot into a private test server with View Channels and Send Messages permissions.
-3. Enter your bot token and OpenRouter API key. Test the key if desired.
-4. Keep `openrouter/free` for free routing, subject to availability and rate limits. Other models may incur costs.
-5. Choose a system prompt, memory length and trigger mode. Click Start bot and wait for Online.
-6. Mention the bot with `hello`, then mention it with a question. In prefix mode use `!ask hello` or `!ask <question>`; in all-message mode use plain text.
-7. Stop the bot before changing settings. Keep the app running to receive replies.
+- `!help`, `!setrole You are an ML tutor`, `!role`, `!resetrole`
+- Upload a text-based PDF, then ask for a summary; `!pdf`, `!clearpdf`.
+- `!search Explain PyTorch MPS and cite sources`.
+- `!url https://example.com`, then ask what the page says; `!clearurl`.
+- Ask for a long explanation to test message splitting.
+- `!reset` clears conversation history; stop and restart to clear all in-memory state.
 
-## Privacy and behavior
+## Limitations and privacy
 
-Use a private test server. Eligible AI messages and recent AI history are sent to OpenRouter. Memory is shared within each channel, is not persisted, and resets on restart. Set memory to zero to disable history. Credentials are masked by default and not saved; they remain in process memory during use. Never commit credentials. Logs omit message contents and raw API errors. Long responses are split and generated mentions are disabled.
-
-## Troubleshooting
-
-- HTTP 401: check the API key.
-- HTTP 402: select a free model or check credits.
-- HTTP 429: wait for rate limits to reset.
-- Discord connection failure: check token, intents, permissions and network.
-- A successful key check does not guarantee model availability or sufficient credits.
+Context is shared per Discord channel, not per user. Eligible messages, PDF excerpts and webpage excerpts are sent to OpenRouter; search queries go to DDGS. No OCR, vector database, persistent history, JavaScript rendering or webpage redirects. PDF extraction is limited to 300 pages and configured characters. Long replies are split conservatively; Markdown fences may span messages. Search results may be inaccurate. Model usage may incur charges. Use trusted files and private channels. The integrated application has been run locally; individual feature regression tests are recommended.
 
 ## Demonstrations
 
-The following screenshots, if retained from version 1, demonstrate the original interface and conversation. Replace them with version 2 screenshots after local testing.
+### Desktop controller
+![Connected desktop controller](screenshots/app_demo.png)
 
-![Original desktop interface](screenshots/app_demo.png)
+### Discord PDF Q&A
+![PDF Q&A](screenshots/discord_pdf_qa.png)
 
-![Discord conversation](screenshots/discord_demo.png)
+### Discord web search
+![Web search](screenshots/discord_web_search.png)
 
-## Testing status
+## Project status
 
-Version 1 was demonstrated locally. Version 2 has passed Python syntax validation; live API integration and GUI rendering still require local testing.
+Locally demonstrated on macOS: GUI, Discord connection, PDF Q&A and search-command responses. Search citations and factual accuracy have not been independently verified. This is an educational application, not a production service. Screenshots have been anonymized.
